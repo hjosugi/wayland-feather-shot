@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 0.15.1-alpha.1 (2026-12-26)
+
 - **`updater remove` also takes out an AppImage manager's copy.** A desktop
   entry Gear Lever or AppImageLauncher wrote for an older AppImage, with the
   AppImage and its icon, stayed in the app grid as a second Feather Shot

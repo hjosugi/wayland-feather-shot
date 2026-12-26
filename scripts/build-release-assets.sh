@@ -55,6 +55,8 @@ if ! git rev-parse -q --verify "refs/tags/$TAG" >/dev/null; then
 fi
 
 ASSET_DIR="dist/release-$TAG"
+# setuptools writes the PEP 440 spelling (1.2.3a1) into the wheel and sdist names.
+PY_VERSION="$(printf '%s' "$VERSION" | sed -e 's/-alpha\./a/' -e 's/-beta\./b/' -e 's/-rc\./rc/')"
 APPDIR="$(mktemp -d)/WaylandFeatherShot.AppDir"
 TOOL_DIR="${TMPDIR:-/tmp}/wayland-feather-shot-release-tools"
 mkdir -p "$ASSET_DIR" "$TOOL_DIR"
@@ -154,8 +156,8 @@ tar -C "$(dirname "$AUR_DIR")" -czf "$ASSET_DIR/wayland-feather-shot-$VERSION-au
     rm -f SHA256SUMS
     sha256sum \
         "wayland-feather-shot-$VERSION-x86_64.AppImage" \
-        "wayland_feather_shot-$VERSION-py3-none-any.whl" \
-        "wayland_feather_shot-$VERSION.tar.gz" \
+        "wayland_feather_shot-$PY_VERSION-py3-none-any.whl" \
+        "wayland_feather_shot-$PY_VERSION.tar.gz" \
         "wayland-feather-shot-$VERSION-aur.tar.gz" > SHA256SUMS
 )
 

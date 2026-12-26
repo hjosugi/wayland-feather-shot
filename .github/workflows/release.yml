@@ -87,13 +87,19 @@ jobs:
               --notes-file /tmp/notes.md
             gh release upload "$TAG" "$ASSET_DIR"/* --clobber
           else
+            # A suffixed tag is a pre-release and must not become "latest".
+            flags=()
+            case "$TAG" in *-*) flags=(--prerelease --latest=false) ;; esac
             gh release create "$TAG" "$ASSET_DIR"/* \
+              "${flags[@]}" \
               --target "$GITHUB_SHA" \
               --title "wayland-feather-shot $TAG" \
               --notes-file /tmp/notes.md
           fi
 
       - name: Publish AUR package
+        # The AUR and the pacman repository only carry stable versions.
+        if: ${{ !contains(inputs.tag, '-') }}
         env:
           TAG: ${{ inputs.tag }}
           AUR_SSH_PRIVATE_KEY: ${{ secrets.AUR_SSH_PRIVATE_KEY }}
@@ -121,6 +127,7 @@ jobs:
 
   pacman-repo:
     needs: release
+    if: ${{ !contains(inputs.tag, '-') }}
     uses: ./.github/workflows/pacman-repo.yml
     with:
       tag: ${{ inputs.tag }}
